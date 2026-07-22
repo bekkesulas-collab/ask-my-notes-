@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fast API Feedback</title>
+    <style>
+        .form {
+            width: 50%;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(225, 10, 10, 0.1);
+            text-align: center;
+        }
+
+        .btn.btn-primary {
+            background-color: #011302;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        pre {
+            background-color: #a49f9f;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        #none {
+            color: pink;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="form">
+
+        <h2>Fast API feedback form</h2>
+
+        <form action="/submit" method="post">
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" required placeholder="Enter your name"><br><br>
+
+            <label for="topic">Topic:</label>
+            <input type="text" id="topic" name="topic" required placeholder="Enter the topic"><br><br>
+
+            <label for="rating">Rating 1 to 5:</label><br>
+            <textarea id="rating" name="rating" rows="4" cols="50" required
+                placeholder="Enter your rating 1 to 5"></textarea><br><br>
+            <label for="Comment">Comment:</label><br>
+            <textarea id="Comment" name="Comment" rows="4" cols="50" required
+                placeholder="Enter your comment"></textarea><br><br>
+            <button type="submit" class="btn btn-primary">Submit Feedback</button>
+            <h3 id="none">Response</h3>
+            <pre id="output"></pre>
+
+        </form>
+    </div>
+    <script>
+        async function submitFeedback() {
+            const feedbackData = {
+                student_name: document.getElementById("studentName").value,
+                topic: document.getElementById("topic").value,
+                rating: Number(document.getElementById("rating").value),
+                comment: document.getElementById("comment").value
+            };
+
+            try {
+                //await fetch(): The await keyword pauses the function until the fetch() request is complete, 
+                //so the data can be used right after it’s retrieved.
+                const response = await fetch("http://127.0.0.1:8000/feedback", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(feedbackData)
+                });
+                //If the response is successful, it converts the data from the server 
+                //(usually in JSON format) into a JavaScript object.
+                //If not successful, the control goes to catch block.
+                const result = await response.json();
+
+                document.getElementById("output").textContent =
+                    "Status Code: " + response.status + "\n\n" +
+                    JSON.stringify(result, null, 2);//the 2 adds 2-space indentation for readability
+
+            } catch (error) {
+                document.getElementById("output").textContent =
+                    "Error: " + error.message;
+            }
+        }
+    </script>
+</body>
+
+</html>
